@@ -1,0 +1,11 @@
+---
+const samples: Record<string, [string, string, string]> = {
+  'heic-to-jpg': ['color-study.heic', 'HEIC image', 'Convert the 240 × 160 color chart to JPG. Open the result and check its dimensions, white outline and yellow diagonal.'],
+  'compress-image': ['color-study.jpg', 'JPG image', 'Choose JPEG and compare exports at 40% and 85% quality. Check the file sizes and zoom in on the yellow diagonal to compare its edges.'],
+  'remove-image-metadata': ['color-study.jpg', 'JPG with sample EXIF', 'Open the source in the EXIF Metadata Viewer. Its camera make is ConvertAnyFile and its model is Sample Camera. Run metadata cleanup, then inspect the export and check that both tags are gone.'],
+  'csv-to-json': ['stations.csv', 'two-row CSV', 'Choose the first row as headers. In the first record, the station should read “Central, East” as one value. Check that the second record contains West.'],
+  'ass-to-srt': ['platform.ass', 'styled ASS subtitle', 'Convert with zero timing shift. The SRT cue should run from 00:00:01,500 to 00:00:03,250 and read “Platform two.”. The top-alignment command is removed.'],
+};
+const sample = samples[Astro.props.slug];
+---
+{sample && <section class="content-wide-section"><div class="site-container"><h2>Try a sample file</h2><p>{sample[2]}</p><a href={'/samples/' + sample[0]} download>Download sample {sample[1]}</a>{Astro.props.slug === 'remove-image-metadata' && <p><a href="/exif-metadata-viewer/">Open the EXIF Metadata Viewer</a></p>}</div></section>}

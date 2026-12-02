@@ -31,8 +31,9 @@ const schema=[
  </div></section>
  <section class="content-wide-section"><div class="site-container">
   <div class="format-workbench" data-format-workbench data-id={tool.id}>
+   <p id="format-limits"><strong>Supported input and output.</strong> {tool.note}</p>
    <div class="editors">
-    <label>Input <span data-input-format>{tool.input}</span><textarea data-input rows="13" spellcheck="false">{tool.example}</textarea></label>
+    <label>Input <span data-input-format>{tool.input}</span><textarea aria-describedby="format-limits" data-input rows="13" spellcheck="false">{tool.example}</textarea></label>
     <label>Output <span data-output-format>{tool.output}</span><textarea data-output rows="13" readonly placeholder="Result appears here"></textarea></label>
    </div>
    <div class="actions">
@@ -51,7 +52,7 @@ const schema=[
    <p data-status role="status" aria-live="polite">Initializing…</p>
    <p data-error role="alert" hidden></p>
   </div>
-  <div class="notes"><h2>Supported input & limitations</h2><p>{tool.note}</p><p>Input limit: 500,000 characters. Original text stays on your device. Check the output before using it in production.</p><a href="/format-converters/">Browse all text and data converters →</a></div>
+  <div class="notes"><h2>Supported input & limitations</h2><p>Input limit: 500,000 characters. Original text stays on your device. Check the output before using it in production.</p><a href="/format-converters/">Browse all text and data converters →</a></div>
   <article class="converter-seo-content">
    <h2>How to convert {tool.input} and {tool.output}</h2>
    <p>{seo.summary}</p>

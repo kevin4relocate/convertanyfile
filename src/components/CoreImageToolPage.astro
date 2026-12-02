@@ -1,4 +1,5 @@
 ---
+import ConversionSample from "./ConversionSample.astro";
 import SiteLayout from '../layouts/SiteLayout.astro';
 import ImageToolPageFrame from './ImageToolPageFrame.astro';
 import ImageToolGrid from './ImageToolGrid.astro';
@@ -22,6 +23,7 @@ const schemas = imageToolSchemas(tool, ['Browser-based local image processing', 
 ---
 <SiteLayout title={tool.title} description={tool.description} schema={schemas} noindex={isPreview}>
   <ImageToolPageFrame tool={tool} />
+<ConversionSample slug={tool.id} />
 
   <section class="content-wide-section white gemini-content-section"><div class="site-container">
     <div class="content-intro-grid">

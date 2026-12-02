@@ -12,8 +12,8 @@ const supportEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(configuredSupportEmail) ?
   </div></section>
   <section class="content-wide-section"><div class="site-container contact-content">
     <h2>Contact the maintainer</h2>
-    {supportEmail ? <p>Send questions and support requests to <a href={'mailto:' + supportEmail}>{supportEmail}</a>.</p>
-      : <p>For now, visit the <a href="https://github.com/kevin4relocate" rel="noopener noreferrer" target="_blank">ConvertAnyFile maintainer's GitHub profile</a> and use any public contact option shown there. A dedicated email contact will appear here once it is configured.</p>}
+    <p><a href="https://github.com/kevin4relocate/convertanyfile/issues/new">Report a tool problem on GitHub</a>. Reports are public and require a GitHub account. Include the affected page and browser. Keep personal information and private files out of your report.</p>
+    {supportEmail && <p>For private inquiries, email <a href={'mailto:' + supportEmail}>{supportEmail}</a>.</p>}
     <h2>How to report a problem</h2>
     <p>Include the tool URL, source and target format, browser and operating system, the steps you took, and the exact error displayed. Do not send private files or confidential data with your report.</p>
     <h2>Privacy inquiries</h2>

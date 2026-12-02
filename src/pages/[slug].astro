@@ -1,4 +1,5 @@
 ---
+import ConversionSample from "../components/ConversionSample.astro";
 import SiteLayout from '../layouts/SiteLayout.astro';
 import ConverterPageFrame from '../components/ConverterPageFrame.astro';
 import FaqList from '../components/FaqList.astro';
@@ -56,6 +57,7 @@ const breadcrumbSchema = {'@context':'https://schema.org','@type':'BreadcrumbLis
 ---
 <SiteLayout title={converter.title} description={converter.description} schema={[schema, breadcrumbSchema]}>
 <ConverterPageFrame converter={converter} />
+<ConversionSample slug={converter.slug} />
 
 {converter.category === 'data' ? <DataPairContent converter={converter} /> : converter.category === 'archive' ? <ArchivePairContent converter={converter} /> : converter.category === 'subtitle' ? <SubtitlePairContent converter={converter} /> : <>
 <ArticleFrame toc={toc} related={asideRelated} relatedTitle="Related conversions" asideNote="The conversion engine checks the file signature and runtime codec capability before relying on the format extension.">

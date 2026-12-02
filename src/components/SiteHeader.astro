@@ -140,6 +140,7 @@ const convertersActive = converterPaths.includes(currentPath);
             <a class:list={['mobile-menu-subitem', currentPath === '/data-converter/' && 'is-current']} href="/data-converter/">Data Converter</a>
             <a class:list={['mobile-menu-subitem', currentPath === '/archive-converter/' && 'is-current']} href="/archive-converter/">Archive Converter</a>
             <a class:list={['mobile-menu-subitem', currentPath === '/subtitle-converter/' && 'is-current']} href="/subtitle-converter/">Subtitle Converter</a>
+            <a class="mobile-menu-subitem" href="/srt-to-vtt/">SRT to VTT</a>
             <a class:list={['mobile-menu-subitem', currentPath === '/format-converters/' && 'is-current']} href="/format-converters/">Text & Data Format Converters</a>
           </div>
         </details>
@@ -151,7 +152,7 @@ const convertersActive = converterPaths.includes(currentPath);
           </summary>
           <div class="mobile-menu-submenu">
             <a class:list={['mobile-menu-subitem', currentPath === '/image-tools/' && 'is-current']} href="/image-tools/">All Image Tools</a>
-            {imageToolLinks.map((tool) => (
+            {imageToolLinks.filter((tool) => ["/compress-image/", "/resize-image/", "/remove-image-metadata/", currentPath].includes(tool.href)).map((tool) => (
               <a class:list={['mobile-menu-subitem', currentPath === tool.href && 'is-current']} href={tool.href}>{tool.label}</a>
             ))}
           </div>
@@ -162,10 +163,7 @@ const convertersActive = converterPaths.includes(currentPath);
           <summary class="mobile-menu-row"><span>Text Tools</span><span class="mobile-menu-chevron" aria-hidden="true">⌄</span></summary>
           <div class="mobile-menu-submenu">
             <a class:list={['mobile-menu-subitem', currentPath === '/text-tools/' && 'is-current']} href="/text-tools/">All Text Tools</a>
-            {textToolGroups.map((group) => <div class="mobile-menu-tool-group">
-              <span class="mobile-menu-tool-group-label">{group.category}</span>
-              {group.tools.map((tool) => <a class:list={['mobile-menu-subitem', currentPath === tool.href && 'is-current']} href={tool.href}>{tool.label}</a>)}
-            </div>)}
+            {textToolLinks.filter((tool) => ["/text/json-formatter/", "/text/json-minifier/", currentPath].includes(tool.href)).map((tool) => <a class:list={['mobile-menu-subitem', currentPath === tool.href && 'is-current']} href={tool.href}>{tool.label}</a>)}
           </div>
         </details>
 
@@ -173,10 +171,7 @@ const convertersActive = converterPaths.includes(currentPath);
           <summary class="mobile-menu-row"><span>Data Tools</span><span class="mobile-menu-chevron" aria-hidden="true">⌄</span></summary>
           <div class="mobile-menu-submenu">
             <a class:list={['mobile-menu-subitem', currentPath === '/data-tools/' && 'is-current']} href="/data-tools/">All Data Tools</a>
-            {dataToolGroups.map((group) => <div class="mobile-menu-tool-group">
-              <span class="mobile-menu-tool-group-label">{group.category}</span>
-              {group.tools.map((tool) => <a class:list={['mobile-menu-subitem', currentPath === tool.href && 'is-current']} href={tool.href}>{tool.label}</a>)}
-            </div>)}
+            {dataToolLinks.filter((tool) => ["/data/csv-file-merger/", "/data/csv-row-sorter/", "/data/json-schema-validator/", currentPath].includes(tool.href)).map((tool) => <a class:list={['mobile-menu-subitem', currentPath === tool.href && 'is-current']} href={tool.href}>{tool.label}</a>)}
           </div>
         </details>
 
