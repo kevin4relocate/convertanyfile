@@ -8,7 +8,7 @@ export const BATCH_02_TOOL_SEO_GUIDES: readonly ToolSeoGuide[] = [
     "toolLabel": "JSON Minifier",
     "publishDate": "2026-11-27",
     "title": "How to Minify JSON for APIs Without Breaking Values | ConvertAnyFile",
-    "description": "How to Minify JSON for APIs Without Breaking Values. Minification removes optional whitespace between JSON tokens while keeping whitespace inside quoted values. A person named Ada Lovelace must remain Ada Lovelace after formatting, rather than becoming AdaLovelace.",
+    "description": "Minify a JSON request body for an API, preserve spaces inside strings, and check the compact output before sending it.",
     "h1": "How to Minify JSON for APIs Without Breaking Values",
     "heroIntro": "Minification removes optional whitespace between JSON tokens while keeping whitespace inside quoted values. A person named Ada Lovelace must remain Ada Lovelace after formatting, rather than becoming AdaLovelace. The tool parses valid JSON and serializes it compactly. This preserves the overall object and array structure but is not the same as deleting every space character in the original file.",
     "indexText": "Minification removes optional whitespace between JSON tokens while keeping whitespace inside quoted values. A person named Ada Lovelace must remain Ada Lovelace after formatting, rather than becoming AdaLovelace.",

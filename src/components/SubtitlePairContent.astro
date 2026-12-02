@@ -1,5 +1,7 @@
 ---
 import type { ConverterDefinition } from '../platform/converter/types';
+import { convertSubtitleBytes } from '../engines/subtitle/codec';
+import type { SubtitleOutputFormat } from '../engines/subtitle/codec';
 import ArticleFrame from './ArticleFrame.astro';
 import FaqList from './FaqList.astro';
 import SubtitlePremiumStyles from './SubtitlePremiumStyles.astro';
@@ -15,6 +17,10 @@ const asideRelated = related.map((item) => ({ href: `/${item!.slug}/`, label: it
 const richSource = converter.input === 'ass' || converter.input === 'ssa';
 const vttSource = converter.input === 'vtt';
 const textOutput = converter.output === 'txt';
+const srtExample = '1\n00:00:01,500 --> 00:00:03,250\nThe train leaves at noon.';
+const exampleOutput = converter.input === 'srt'
+  ? new TextDecoder().decode(convertSubtitleBytes(new TextEncoder().encode(srtExample).buffer, 'srt', converter.output as SubtitleOutputFormat, {}))
+  : undefined;
 const toc = [
   { id: 'why', label: `Why convert ${inputLabel} to ${outputLabel}?` },
   { id: 'preflight', label: 'Preflight analysis' },
@@ -40,6 +46,13 @@ const faq = [
   <h2 id="why">Why convert {inputLabel} to {outputLabel}?</h2>
   {richSource ? <p>{inputLabel} is designed for styled subtitles with positioning, named styles, effects, and other presentation metadata. {outputLabel} is simpler and often easier to use in players, web workflows, caption tools, or editing software. This conversion intentionally creates a compatibility copy centered on dialogue timing and readable text.</p> : textOutput ? <p>Plain TXT is useful when you need a transcript-like copy for editing, search, notes, translation preparation, or text analysis rather than a timed subtitle container. You can export dialogue only, start timestamps, or complete start-to-end ranges.</p> : <p>{inputLabel} and {outputLabel} store the same basic idea—timed text—but use different timestamp syntax and container rules. Converting creates a compatibility copy for software or publishing workflows that expect the destination format.</p>}
 
+  {exampleOutput && <section aria-label="Worked conversion example">
+    <h3>One caption in {inputLabel} and {outputLabel}</h3>
+    <p>This caption starts at 1.5 seconds and lasts 1.75 seconds. Compare the source with the result using the default settings.</p>
+    <strong>SRT input</strong><pre>{srtExample}</pre>
+    <strong>{outputLabel} output</strong><pre>{exampleOutput}</pre>
+    <a href={'data:text/plain;charset=utf-8,' + encodeURIComponent(srtExample)} download="train.srt">Download the sample SRT</a>
+  </section>}
   <h2 id="preflight">Full-file preflight before the queue says Ready</h2>
   <p>The Subtitle engine does more than check the filename. It sends the complete subtitle to its local Web Worker, parses every cue, validates each start/end pair, detects the text encoding, counts cues, records the timeline end, and flags richer formatting or WebVTT metadata. The queue metadata then shows useful facts such as cue count, timeline length, encoding, and whether presentation metadata was detected.</p>
   <div class="callout"><strong>Why this matters</strong><p>A file with a valid first cue but broken timing near the end is rejected during admission instead of failing only after you press Convert. Ambiguous SRT blocks containing multiple timestamp lines are also rejected rather than silently turning later timing into subtitle text.</p></div>
@@ -73,8 +86,8 @@ const faq = [
 
   <h2 id="check">Before you replace the source subtitle</h2>
   <ul class="content-checklist">
-    <li>Spot-check early, middle, and late cue timing in the destination player.</li>
-    <li>Keep ASS/SSA sources if styling, karaoke, placement, or effects matter.</li>
+    {textOutput ? <li>Check the transcript in a text editor to confirm the cue spacing and timestamp option suit your workflow.</li> : <li>Spot-check early, middle, and late cue timing in the destination player.</li>}
+    {richSource && <li>Keep your {inputLabel} source if styling, karaoke, placement, or effects matter.</li>}
     <li>Check speaker markup and inline emphasis when moving between subtitle ecosystems.</li>
     <li>Use negative timing shift carefully; the converter refuses to move cues before 00:00.</li>
     <li>Keep the original until the destination tool renders the converted file as expected.</li>
