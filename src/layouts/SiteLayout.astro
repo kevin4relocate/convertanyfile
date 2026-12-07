@@ -9,7 +9,6 @@ import '../styles/image-tools.css';
 import '../styles/image-tools-standard.css';
 import '../styles/tool-sticky-actions.css';
 import SiteHeader from '../components/SiteHeader.astro';
-import SponsorAds from '../components/SponsorAds.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import PrivacyPreferences from '../components/PrivacyPreferences.astro';
 import { SITE } from '../config/site';
@@ -131,7 +130,6 @@ const websiteSchema = {
     <a class="skip-link" href="#main-content">Skip to content</a>
     <SiteHeader />
     <main id="main-content"><slot /></main>
-    {!noindex && !['/privacy/', '/terms/', '/contact/', '/404/'].includes(Astro.url.pathname) && <SponsorAds />}
     <SiteFooter />
     <PrivacyPreferences />
   </body>
