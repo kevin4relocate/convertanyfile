@@ -3,22 +3,35 @@
     <summary>Advertisements</summary>
     <p>Sponsored ads load automatically. Interacting with a popunder ad may open another window.</p>
     <button type="button" aria-pressed="false">Load ads</button>
-    <p><a href="https://araplhn.org/4/320389435f05e9ca49b3aa6e57b85197" target="_blank" rel="sponsored noopener noreferrer">Visit sponsored offer (opens a new tab)</a></p>
+    <p data-sponsored-link><a href="https://araplhn.org/4/320389435f05e9ca49b3aa6e57b85197" target="_blank" rel="sponsored noopener noreferrer">Visit sponsored offer (opens a new tab)</a></p>
   </details>
-  <div data-ad-frames></div>
+  <div data-ad-frames aria-label="Optional popunder advertisement"></div>
+  <div data-native-slot aria-label="Sponsored recommendations"></div>
+  <div data-social-slot aria-label="Sponsored notification"></div>
 </aside>
 <script>
   const panel = document.querySelector<HTMLElement>('[data-sponsor]');
   const button = panel?.querySelector('button');
   const frames = panel?.querySelector<HTMLElement>('[data-ad-frames]');
-  if (button && frames) {
+  const nativeSlot = panel?.querySelector<HTMLElement>('[data-native-slot]');
+  const socialSlot = panel?.querySelector<HTMLElement>('[data-social-slot]');
+  if (panel && button && frames && nativeSlot && socialSlot) {
+    const main = document.querySelector('main');
+    const sections = Array.from(main?.children ?? []).filter(el => el.matches('article,section,div') && !el.matches('script,style'));
+    const link = panel.querySelector<HTMLElement>('[data-sponsored-link]');
+    const footer = document.querySelector('.footer-brand');
+    if (footer && link) footer.append(link);
+    const nativeAnchor = main?.querySelector('article') ?? sections[Math.floor(sections.length / 2)];
+    if (nativeAnchor) nativeAnchor.after(nativeSlot);
+    else main?.append(nativeSlot);
     const adOrigin = 'https://convertanyfile-173.pages.dev';
     const leaderSlot = document.createElement('aside');
     leaderSlot.setAttribute('aria-label','Sponsored banner');
     leaderSlot.style.cssText = 'max-width:728px;margin:0 auto;text-align:center';
     const tool = document.querySelector('.converter-page-tool');
     if (tool) tool.after(leaderSlot);
-    else panel?.before(leaderSlot);
+    else if (sections.length) sections[0].after(leaderSlot);
+    else main?.prepend(leaderSlot);
     const hosts = new Map<string, HTMLIFrameElement>();
     window.addEventListener('message', (event) => {
       if (event.origin !== adOrigin || event.data?.type !== 'sponsor-size') return;
@@ -40,7 +53,8 @@
       if (location.origin === adOrigin) return;
       frame.src = adOrigin + '/sponsor/unit.htm#' + zone;
       hosts.set(zone, frame);
-      (zone === 'leaderboard' ? leaderSlot : frames).append(frame);
+      const slots: Record<string, HTMLElement> = { leaderboard: leaderSlot, native: nativeSlot, social: socialSlot, popunder: frames };
+      slots[zone].append(frame);
     };
     const fitBanner = () => {
       const banner = leaderSlot.querySelector('[data-zone="leaderboard"]');
@@ -54,6 +68,9 @@
       hosts.clear();
       leaderSlot.replaceChildren();
       frames.replaceChildren();
+      nativeSlot.replaceChildren();
+      socialSlot.replaceChildren();
+      if (link) link.hidden = !enable;
       if (enable) {
         showFrame('native','Native advertisement',240);
         showFrame('social','Social bar advertisement',130);
@@ -73,6 +90,10 @@
 </script>
 <style>
   .sponsor{max-width:76rem;margin:2rem auto;padding:0 1rem}
+  [data-native-slot]{max-width:64rem;margin-inline:auto}
+  [data-social-slot]{position:fixed;right:1rem;bottom:1rem;width:min(300px,calc(100vw - 2rem));z-index:8}
+  body:has([data-privacy-preferences]:not([hidden])) [data-social-slot]{visibility:hidden}
+  @media(max-width:779px){[data-social-slot]{position:static;width:100%;max-width:22rem;margin-left:auto}}
   .sponsor summary,.sponsor button{cursor:pointer}
   .sponsor :global(iframe){display:block;border:0;max-width:100%;margin:1rem auto}
 </style>
