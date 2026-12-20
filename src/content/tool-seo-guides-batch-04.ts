@@ -8,7 +8,7 @@ export const BATCH_04_TOOL_SEO_GUIDES: readonly ToolSeoGuide[] = [
     "toolLabel": "Word & Character Counter",
     "publishDate": "2026-12-17",
     "title": "Word Count vs Characters vs UTF-8 Bytes: What Are You Measuring? | ConvertAnyFile",
-    "description": "A word count estimates how much language a passage contains, while a character limit controls how much visible text fits a field. Byte limits are often imposed by APIs and storage systems. These numbers are not interchangeable, especially for emoji and non-Latin writing.",
+    "description": "Compare word counts, visible characters and UTF-8 bytes. Test emoji and accented text before submitting a form or sending an API request.",
     "h1": "Word Count vs Characters vs UTF-8 Bytes: What Are You Measuring?",
     "heroIntro": "A word count estimates how much language a passage contains, while a character limit controls how much visible text fits a field. Byte limits are often imposed by APIs and storage systems. These numbers are not interchangeable, especially for emoji and non-Latin writing.",
     "indexText": "A word count estimates how much language a passage contains, while a character limit controls how much visible text fits a field. Byte limits are often imposed by APIs and storage systems. These numbers are not interchangeable, especially for emoji and non-Latin writing.",
