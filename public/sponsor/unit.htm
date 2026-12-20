@@ -3,7 +3,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https:; style-src 'unsafe-inline' https:; img-src data: https:; connect-src https:; frame-src https:; font-src https:; media-src https:; object-src 'none'; base-uri 'none'; form-action 'none'">
-<title>Sponsored content</title><style>body{margin:0;font:16px system-ui}iframe{border:0}</style></head><body>
+<title>Sponsored content</title><style>html,body{background:transparent;color-scheme:dark}body{margin:0;font:16px system-ui}iframe{border:0}</style></head><body>
 <script>
 const zone = location.hash.slice(1);
 const tags = {
@@ -12,7 +12,7 @@ const tags = {
   native: 'https://bauval.org/21/ccc4f404f86a2facd2ad02bc7f6b5e97',
   leaderboard: 'https://bauval.org/22/7edf13c746df2d0d1b5c399186ed412d'
 };
-if (Object.hasOwn(tags, zone) && window.parent !== window) {
+if (Object.hasOwn(tags, zone) && location.origin === "https://convertanyfile-173.pages.dev" && window.parent !== window) {
   if (zone === 'popunder') {
     const trigger = document.createElement('button');
     trigger.type = 'button';
@@ -25,6 +25,14 @@ if (Object.hasOwn(tags, zone) && window.parent !== window) {
     container.id = 'container-ccc4f404f86a2facd2ad02bc7f6b5e97';
     document.body.append(container);
   }
+  const parentOrigin = 'https://convertanyfile.net';
+  const reportSize = () => {
+    const elements = zone === 'native' ? document.querySelectorAll('[id^="container-"] img,[id^="container-"] iframe,[id^="container-"] a') : document.querySelectorAll('iframe, img, button, a');
+    const height = Math.max(0, ...Array.from(elements, el => el.getBoundingClientRect().bottom));
+    if (height > 0) parent.postMessage({type:'sponsor-size',zone,height}, parentOrigin);
+  };
+  new MutationObserver(reportSize).observe(document.body,{childList:true,subtree:true,attributes:true});
+  addEventListener('load',reportSize,true);
   document.write('<script data-cfasync="false" '+(zone === 'native' ? 'async fetchpriority="high" ' : '')+'src="'+tags[zone]+'"><\/script>');
 }
 </script></body></html>

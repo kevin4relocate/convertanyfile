@@ -1,5 +1,5 @@
 <aside class="sponsor" aria-label="Advertisements" data-sponsor>
-  <details>
+  <details open>
     <summary>Advertisements</summary>
     <p>Load third-party ads, including a social bar and a popunder that may open a separate window when you interact with it.</p>
     <button type="button" aria-pressed="false">Load ads</button>
@@ -12,35 +12,61 @@
   const button = panel?.querySelector('button');
   const frames = panel?.querySelector<HTMLElement>('[data-ad-frames]');
   if (button && frames) {
+    const adOrigin = 'https://convertanyfile-173.pages.dev';
+    const leaderSlot = document.createElement('aside');
+    leaderSlot.setAttribute('aria-label','Sponsored banner');
+    leaderSlot.style.cssText = 'max-width:728px;margin:0 auto;text-align:center';
+    const tool = document.querySelector('.converter-page-tool');
+    if (tool) tool.after(leaderSlot);
+    else panel?.before(leaderSlot);
+    const hosts = new Map<string, HTMLIFrameElement>();
+    window.addEventListener('message', (event) => {
+      if (event.origin !== adOrigin || event.data?.type !== 'sponsor-size') return;
+      const frame = hosts.get(event.data.zone);
+      const height = event.data.height;
+      if (frame && frame.contentWindow === event.source && Number.isFinite(height) && height > 0) {
+        frame.height = String(Math.ceil(Math.min(height, frame.dataset.zone === 'leaderboard' ? 90 : 360)));
+      }
+    });
     const wide = window.matchMedia('(min-width: 780px)');
     const showFrame = (zone: string, label: string, height: number) => {
       const frame = document.createElement('iframe');
       frame.dataset.zone = zone;
       frame.title = label;
-      frame.height = String(height);
+      frame.height = zone === 'popunder' ? String(height) : '1';
+      frame.style.cssText = 'display:block;border:0;margin:0 auto;max-width:100%;color-scheme:dark';
       frame.width = zone === 'leaderboard' ? '728' : '100%';
-      frame.setAttribute('sandbox', 'allow-scripts allow-popups allow-popups-to-escape-sandbox');
-      frame.src = '/sponsor/unit.htm#' + zone;
-      frames.append(frame);
+      frame.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox');
+      if (location.origin === adOrigin) return;
+      frame.src = adOrigin + '/sponsor/unit.htm#' + zone;
+      hosts.set(zone, frame);
+      (zone === 'leaderboard' ? leaderSlot : frames).append(frame);
     };
     const fitBanner = () => {
-      const banner = frames.querySelector('[data-zone="leaderboard"]');
+      const banner = leaderSlot.querySelector('[data-zone="leaderboard"]');
       if (!wide.matches) banner?.remove();
       else if (!banner && button.getAttribute('aria-pressed') === 'true') showFrame('leaderboard','Advertisement, 728 by 90',90);
     };
     wide.addEventListener('change', fitBanner);
-    button.addEventListener('click', () => {
-      const enable = button.getAttribute('aria-pressed') !== 'true';
+    const display = (enable: boolean) => {
       button.setAttribute('aria-pressed', String(enable));
       button.textContent = enable ? 'Hide ads' : 'Load ads';
+      hosts.clear();
+      leaderSlot.replaceChildren();
       frames.replaceChildren();
       if (enable) {
         showFrame('native','Native advertisement',240);
         showFrame('social','Social bar advertisement',130);
-        showFrame('popunder','Popunder advertisement',90);
+        showFrame('popunder','Popunder advertisement',28);
         fitBanner();
       }
+    };
+    button.addEventListener('click', () => {
+      const enable = button.getAttribute('aria-pressed') !== 'true';
+      try { sessionStorage.setItem('caf-sponsored', enable ? 'yes' : 'no'); } catch {}
+      display(enable);
     });
+    try { if (sessionStorage.getItem('caf-sponsored') === 'yes') display(true); } catch {}
   }
 </script>
 <style>
