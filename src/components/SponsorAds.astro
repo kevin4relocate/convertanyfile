@@ -18,6 +18,8 @@
   if (panel && button && frames && nativeSlot && socialSlot) {
     const main = document.querySelector('main');
     const sections = Array.from(main?.children ?? []).filter(el => el.matches('article,section,div') && !el.matches('script,style'));
+    const socialAnchor = main?.querySelector('.page-hero, .converter-page-hero, .hero') ?? sections[0];
+    if (socialAnchor) socialAnchor.after(socialSlot);
     const link = panel.querySelector<HTMLElement>('[data-sponsored-link]');
     const footer = document.querySelector('.footer-brand');
     if (footer && link) footer.append(link);
@@ -92,7 +94,7 @@
   .sponsor{max-width:76rem;margin:2rem auto;padding:0 1rem}
   [data-native-slot]{max-width:64rem;margin-inline:auto}
   [data-social-slot]{position:fixed;right:1rem;bottom:1rem;width:min(300px,calc(100vw - 2rem));z-index:8}
-  body:has([data-privacy-preferences]:not([hidden])) [data-social-slot]{visibility:hidden}
+  :global(body:has([data-privacy-preferences]:not([hidden]))) [data-social-slot]{visibility:hidden}
   @media(max-width:779px){[data-social-slot]{position:static;width:100%;max-width:22rem;margin-left:auto}}
   .sponsor summary,.sponsor button{cursor:pointer}
   .sponsor :global(iframe){display:block;border:0;max-width:100%;margin:1rem auto}
