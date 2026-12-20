@@ -34,36 +34,65 @@
     if (tool) tool.after(leaderSlot);
     else if (sections[0]) sections[0].after(leaderSlot);
     else main?.prepend(leaderSlot);
+    const rectangleSlot = document.createElement('aside');
+    rectangleSlot.style.cssText = 'max-width:300px;margin-inline:auto';
+    const articleEnd = sections.filter(el => el !== tool && el !== sections[0] && el !== nativeAnchor).at(-1);
+    articleEnd?.after(rectangleSlot);
+    const railSlot = document.createElement('aside');
+    const guide = location.pathname.startsWith('/guides/');
+    const railAnchor = guide ? main?.querySelector('article') : tool;
+    const railWidth = window.matchMedia('(min-width: 1440px)');
     const hosts = new Map<string, HTMLIFrameElement>();
     window.addEventListener('message', (event) => {
       if (event.origin !== adOrigin || event.data?.type !== 'sponsor-size') return;
       const frame = hosts.get(event.data.zone);
       const height = event.data.height;
       if (frame && frame.contentWindow === event.source && Number.isFinite(height) && height > 0) {
-        frame.height = String(Math.ceil(Math.min(height, frame.dataset.zone === 'leaderboard' ? 90 : 360)));
+        frame.height = String(Math.ceil(Math.min(height, Number(frame.dataset.maxHeight ?? 360))));
       }
     });
     const wide = window.matchMedia('(min-width: 780px)');
-    const showFrame = (zone: 'native' | 'social' | 'popunder' | 'leaderboard', label: string, height: number) => {
+    const showFrame = (zone: string, label: string, height: number, slot: HTMLElement, width?: number) => {
       const frame = document.createElement('iframe');
       frame.dataset.zone = zone;
       frame.title = label;
-      frame.height = zone === 'popunder' ? String(height) : '1';
+      frame.height = width ? String(height) : '1';
+      frame.dataset.maxHeight = String(width ? height : 360);
       frame.style.cssText = 'display:block;border:0;margin:0 auto;max-width:100%;color-scheme:dark';
-      frame.width = zone === 'leaderboard' ? '728' : '100%';
+      frame.width = width ? String(width) : '100%';
       frame.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox');
       if (location.origin === adOrigin) return;
       frame.src = adOrigin + '/sponsor/unit.htm#' + zone;
       hosts.set(zone, frame);
-      const slots = { leaderboard: leaderSlot, native: nativeSlot, social: socialSlot, popunder: frames };
-      slots[zone].append(frame);
+      slot.append(frame);
+    };
+    const tablet = window.matchMedia('(min-width: 500px)');
+    const mobile = window.matchMedia('(min-width: 320px)');
+    const syncSlot = (slot: HTMLElement, zone: string, w: number, h: number) => {
+      const previous = slot.querySelector('iframe');
+      if (previous?.dataset.zone === zone) return;
+      if (previous?.dataset.zone) hosts.delete(previous.dataset.zone);
+      slot.replaceChildren();
+      if (zone) showFrame(zone, 'Advertisement, ' + w + ' by ' + h, h, slot, w);
     };
     const fitBanner = () => {
-      const banner = leaderSlot.querySelector('[data-zone="leaderboard"]');
-      if (!wide.matches) banner?.remove();
-      else if (!banner && button.getAttribute('aria-pressed') === 'true') showFrame('leaderboard','Advertisement, 728 by 90',90);
+      const enabled = button.getAttribute('aria-pressed') === 'true';
+      const topZone = wide.matches ? 'leaderboard' : tablet.matches ? 'tablet' : 'mobile';
+      const sizes = {leaderboard:[728,90], tablet:[468,60], mobile:[320,50]} as const;
+      const [w,h] = sizes[topZone];
+      syncSlot(leaderSlot, enabled && mobile.matches ? topZone : '', w,h);
+      syncSlot(rectangleSlot, enabled && articleEnd && mobile.matches ? 'rectangle' : '',300,250);
+      const rail = enabled && railAnchor && railWidth.matches;
+      if (rail && !railSlot.isConnected) {
+        const row = document.createElement('div');
+        row.style.cssText = 'display:grid;grid-template-columns:minmax(0,1fr) 160px;gap:24px;align-items:start;max-width:1560px;margin:auto';
+        railAnchor.before(row);
+        row.append(railAnchor,railSlot);
+      }
+      syncSlot(railSlot, rail ? (guide ? 'tallRail' : 'shortRail') : '',160,guide ? 600 : 300);
+      if (!rail && railSlot.parentElement && railAnchor) railSlot.parentElement.replaceWith(railAnchor);
     };
-    wide.addEventListener('change', fitBanner);
+    for (const query of [wide,tablet,mobile,railWidth]) query.addEventListener('change',fitBanner);
     const display = (enable: boolean) => {
       button.setAttribute('aria-pressed', String(enable));
       button.textContent = enable ? 'Hide ads' : 'Load ads';
@@ -74,11 +103,11 @@
       socialSlot.replaceChildren();
       if (link) link.hidden = !enable;
       if (enable) {
-        showFrame('native','Native advertisement',240);
-        showFrame('social','Social bar advertisement',130);
-        showFrame('popunder','Popunder advertisement',28);
-        fitBanner();
+        showFrame('native','Native advertisement',240,nativeSlot);
+        showFrame('social','Social bar advertisement',130,socialSlot);
+        showFrame('popunder','Popunder advertisement',28,frames);
       }
+      fitBanner();
     };
     button.addEventListener('click', () => {
       const enable = button.getAttribute('aria-pressed') !== 'true';

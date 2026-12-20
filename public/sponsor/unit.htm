@@ -6,20 +6,25 @@
 <title>Sponsored content</title><style>html,body{background:transparent;color-scheme:dark}body{margin:0;font:16px system-ui}iframe{border:0}</style></head><body>
 <script>
 const zone = location.hash.slice(1);
+const banners = {
+  leaderboard:['7edf13c746df2d0d1b5c399186ed412d',728,90],
+  mobile:['07f8788c6f02a505eb8fabd64a47942d',320,50],
+  shortRail:['fc263d0ac4e4c5fb363465b27b50002a',160,300],
+  tallRail:['cf5e4d6e8835723234702a0e8566eb1d',160,600],
+  rectangle:['6ae6724808d0cc5d7a574b554e9d29f7',300,250],
+  tablet:['3bf61bac6c73b17335d19b05bffab891',468,60]
+};
 const tags = {
   social: 'https://bauval.org/14/2cd746c080cda4252243d3a74dc6351f',
   popunder: 'https://abscloud.org/1/b8e1442c036639bfd04c9e40f0cbd2b6',
   native: 'https://bauval.org/21/ccc4f404f86a2facd2ad02bc7f6b5e97',
-  leaderboard: 'https://bauval.org/22/7edf13c746df2d0d1b5c399186ed412d'
+  ...Object.fromEntries(Object.entries(banners).map(([name,[key]]) => [name,'https://bauval.org/22/' + key]))
 };
 if (Object.hasOwn(tags, zone) && location.origin === "https://convertanyfile-173.pages.dev" && window.parent !== window) {
-  if (zone === 'popunder') {
-    const trigger = document.createElement('button');
-    trigger.type = 'button';
-    trigger.textContent = 'View popunder advertisement';
-    document.body.append(trigger);
+  if (Object.hasOwn(banners,zone)) {
+    const [key,width,height] = banners[zone];
+    window.atOptions = {key,format:'iframe',height,width,params:{}};
   }
-  if (zone === 'leaderboard') window.atOptions = {key:'7edf13c746df2d0d1b5c399186ed412d',format:'iframe',height:90,width:728,params:{}};
   if (zone === 'native') {
     const container = document.createElement('div');
     container.id = 'container-ccc4f404f86a2facd2ad02bc7f6b5e97';
