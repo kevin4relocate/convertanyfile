@@ -1,0 +1,50 @@
+<aside class="sponsor" aria-label="Advertisements" data-sponsor>
+  <details>
+    <summary>Advertisements</summary>
+    <p>Load third-party ads, including a social bar and a popunder that may open a separate window when you interact with it.</p>
+    <button type="button" aria-pressed="false">Load ads</button>
+    <p><a href="https://araplhn.org/4/320389435f05e9ca49b3aa6e57b85197" target="_blank" rel="sponsored noopener noreferrer">Visit sponsored offer (opens a new tab)</a></p>
+  </details>
+  <div data-ad-frames></div>
+</aside>
+<script>
+  const panel = document.querySelector<HTMLElement>('[data-sponsor]');
+  const button = panel?.querySelector('button');
+  const frames = panel?.querySelector<HTMLElement>('[data-ad-frames]');
+  if (button && frames) {
+    const wide = window.matchMedia('(min-width: 780px)');
+    const showFrame = (zone: string, label: string, height: number) => {
+      const frame = document.createElement('iframe');
+      frame.dataset.zone = zone;
+      frame.title = label;
+      frame.height = String(height);
+      frame.width = zone === 'leaderboard' ? '728' : '100%';
+      frame.setAttribute('sandbox', 'allow-scripts allow-popups allow-popups-to-escape-sandbox');
+      frame.src = '/sponsor/unit.htm#' + zone;
+      frames.append(frame);
+    };
+    const fitBanner = () => {
+      const banner = frames.querySelector('[data-zone="leaderboard"]');
+      if (!wide.matches) banner?.remove();
+      else if (!banner && button.getAttribute('aria-pressed') === 'true') showFrame('leaderboard','Advertisement, 728 by 90',90);
+    };
+    wide.addEventListener('change', fitBanner);
+    button.addEventListener('click', () => {
+      const enable = button.getAttribute('aria-pressed') !== 'true';
+      button.setAttribute('aria-pressed', String(enable));
+      button.textContent = enable ? 'Hide ads' : 'Load ads';
+      frames.replaceChildren();
+      if (enable) {
+        showFrame('native','Native advertisement',240);
+        showFrame('social','Social bar advertisement',130);
+        showFrame('popunder','Popunder advertisement',90);
+        fitBanner();
+      }
+    });
+  }
+</script>
+<style>
+  .sponsor{max-width:76rem;margin:2rem auto;padding:0 1rem}
+  .sponsor summary,.sponsor button{cursor:pointer}
+  .sponsor :global(iframe){display:block;border:0;max-width:100%;margin:1rem auto}
+</style>

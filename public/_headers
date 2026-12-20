@@ -13,3 +13,7 @@
 /vendor/libarchive-wasm/*
   ! Content-Security-Policy
   Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+
+/sponsor/unit.htm
+  ! Content-Security-Policy
+  X-Robots-Tag: noindex, nofollow
