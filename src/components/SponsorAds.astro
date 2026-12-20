@@ -23,7 +23,9 @@
     const link = panel.querySelector<HTMLElement>('[data-sponsored-link]');
     const footer = document.querySelector('.footer-brand');
     if (footer && link) footer.append(link);
-    const nativeAnchor = main?.querySelector('article') ?? sections[Math.floor(sections.length / 2)];
+    // Insert beside a whole content section, never beside a card inside its grid.
+    const nativeAnchor = sections.find(section => section.matches('article') || section.querySelector('article'))
+      ?? sections[Math.floor(sections.length / 2)];
     if (nativeAnchor) nativeAnchor.after(nativeSlot);
     else main?.append(nativeSlot);
     const adOrigin = 'https://convertanyfile-173.pages.dev';
