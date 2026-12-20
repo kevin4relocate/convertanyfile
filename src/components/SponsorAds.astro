@@ -50,7 +50,7 @@
       const frame = hosts.get(event.data.zone);
       const height = event.data.height;
       if (frame && frame.contentWindow === event.source && Number.isFinite(height) && height > 0) {
-        frame.height = String(Math.ceil(Math.min(height, Number(frame.dataset.maxHeight ?? 360))));
+        frame.height = String(Math.ceil(Math.min(height, frame.dataset.zone === 'native' ? 2400 : 360)));
       }
     });
     const wide = window.matchMedia('(min-width: 780px)');
@@ -59,12 +59,12 @@
       frame.dataset.zone = zone;
       frame.title = label;
       frame.height = width ? String(height) : '1';
-      frame.dataset.maxHeight = String(width ? height : 360);
+      frame.setAttribute('scrolling','no');
       frame.style.cssText = 'display:block;border:0;margin:0 auto;max-width:100%;color-scheme:dark';
       frame.width = width ? String(width) : '100%';
       frame.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox');
       if (location.origin === adOrigin) return;
-      frame.src = adOrigin + '/sponsor/unit.htm#' + zone;
+      frame.src = adOrigin + '/sponsor/unit.htm?v=2#' + zone;
       hosts.set(zone, frame);
       slot.append(frame);
     };

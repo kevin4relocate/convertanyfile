@@ -3,7 +3,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https:; style-src 'unsafe-inline' https:; img-src data: https:; connect-src https:; frame-src https:; font-src https:; media-src https:; object-src 'none'; base-uri 'none'; form-action 'none'">
-<title>Sponsored content</title><style>html,body{background:transparent;color-scheme:dark}body{margin:0;font:16px system-ui}iframe{border:0}</style></head><body>
+<title>Sponsored content</title><style>html,body{overflow:hidden;padding:0;background:transparent;color-scheme:dark}body{margin:0;font:16px system-ui}iframe{display:block;border:0;margin:0;max-width:100%}</style></head><body>
 <script>
 const zone = location.hash.slice(1);
 const banners = {
@@ -23,6 +23,7 @@ const tags = {
 if (Object.hasOwn(tags, zone) && location.origin === "https://convertanyfile-173.pages.dev" && window.parent !== window) {
   if (Object.hasOwn(banners,zone)) {
     const [key,width,height] = banners[zone];
+    document.body.style.lineHeight = '0';
     window.atOptions = {key,format:'iframe',height,width,params:{}};
   }
   if (zone === 'native') {
@@ -32,6 +33,10 @@ if (Object.hasOwn(tags, zone) && location.origin === "https://convertanyfile-173
   }
   const parentOrigin = 'https://convertanyfile.net';
   const reportSize = () => {
+    for (const frame of document.querySelectorAll('iframe')) {
+      if (frame.getAttribute('scrolling') !== 'no') frame.setAttribute('scrolling','no');
+    }
+    if (Object.hasOwn(banners,zone)) return;
     const elements = zone === 'native' ? document.querySelectorAll('[id^="container-"] img,[id^="container-"] iframe,[id^="container-"] a') : document.querySelectorAll('iframe, img, button, a');
     const height = Math.max(0, ...Array.from(elements, el => el.getBoundingClientRect().bottom));
     if (height > 0) parent.postMessage({type:'sponsor-size',zone,height}, parentOrigin);
