@@ -1,7 +1,7 @@
 <aside class="sponsor" aria-label="Advertisements" data-sponsor>
   <details open>
     <summary>Advertisements</summary>
-    <p>Load third-party ads, including a social bar and a popunder that may open a separate window when you interact with it.</p>
+    <p>Sponsored ads load automatically. Interacting with a popunder ad may open another window.</p>
     <button type="button" aria-pressed="false">Load ads</button>
     <p><a href="https://araplhn.org/4/320389435f05e9ca49b3aa6e57b85197" target="_blank" rel="sponsored noopener noreferrer">Visit sponsored offer (opens a new tab)</a></p>
   </details>
@@ -66,7 +66,9 @@
       try { sessionStorage.setItem('caf-sponsored', enable ? 'yes' : 'no'); } catch {}
       display(enable);
     });
-    try { if (sessionStorage.getItem('caf-sponsored') === 'yes') display(true); } catch {}
+    let enabled = true;
+    try { enabled = sessionStorage.getItem('caf-sponsored') !== 'no'; } catch {}
+    display(enabled);
   }
 </script>
 <style>
