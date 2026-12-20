@@ -32,7 +32,7 @@
     leaderSlot.style.cssText = 'max-width:728px;margin:0 auto;text-align:center';
     const tool = document.querySelector('.converter-page-tool');
     if (tool) tool.after(leaderSlot);
-    else if (sections.length) sections[0].after(leaderSlot);
+    else if (sections[0]) sections[0].after(leaderSlot);
     else main?.prepend(leaderSlot);
     const hosts = new Map<string, HTMLIFrameElement>();
     window.addEventListener('message', (event) => {
@@ -44,7 +44,7 @@
       }
     });
     const wide = window.matchMedia('(min-width: 780px)');
-    const showFrame = (zone: string, label: string, height: number) => {
+    const showFrame = (zone: 'native' | 'social' | 'popunder' | 'leaderboard', label: string, height: number) => {
       const frame = document.createElement('iframe');
       frame.dataset.zone = zone;
       frame.title = label;
@@ -55,7 +55,7 @@
       if (location.origin === adOrigin) return;
       frame.src = adOrigin + '/sponsor/unit.htm#' + zone;
       hosts.set(zone, frame);
-      const slots: Record<string, HTMLElement> = { leaderboard: leaderSlot, native: nativeSlot, social: socialSlot, popunder: frames };
+      const slots = { leaderboard: leaderSlot, native: nativeSlot, social: socialSlot, popunder: frames };
       slots[zone].append(frame);
     };
     const fitBanner = () => {
